@@ -3,6 +3,10 @@
 const byId = id => document.getElementById(id);
 const viewer = byId("viewer");
 const photo = byId("photo");
+const movie = byId("movie");
+const dance = byId("dance");
+const sound = byId("sound");
+const movieError = byId("movieError");
 const photos = Array.from(byId("photos").children);
 const speeds = Array.from(byId("speeds").children);
 const bar = byId("bar");
@@ -20,7 +24,7 @@ function restore() {
     // The viewer also works without persistent storage.
   }
   return {
-    index: saved?.index === 1 ? 1 : 0,
+    index: Number.isInteger(saved?.index) && photos[saved.index] ? saved.index : 0,
     speed: [1, 2, 3].includes(saved?.speed) ? saved.speed : 2,
     ranges: photos.map((_, i) => {
       const r = saved?.ranges?.[i];
@@ -47,7 +51,8 @@ function save() {
 }
 
 function fit() {
-  limit = Math.max(floor + 2, Math.min(viewer.clientWidth, Math.floor(viewer.clientHeight * 1.5)));
+  const aspect = movie.hidden ? 1.5 : 16 / 9;
+  limit = Math.max(floor + 2, Math.min(viewer.clientWidth, Math.floor(viewer.clientHeight * aspect)));
   const saved = state.ranges[state.index];
   const factor = Math.min(1, limit / saved.max);
   const min = clamp(Math.round(saved.min * factor), floor, limit - 1);
@@ -58,7 +63,8 @@ function fit() {
 
 function renderWidth() {
   const width = Math.round(range.width);
-  photo.style.width = range.width + "px";
+  const media = movie.hidden ? photo : movie;
+  media.style.width = range.width + "px";
   byId("width").textContent = width;
   rail.style.setProperty("--width", position(range.width));
 }
@@ -82,7 +88,8 @@ function render() {
   byId("upper").disabled = !direction && range.width <= floor;
   photos.forEach((button, i) => button.setAttribute("aria-pressed", i === state.index));
   speeds.forEach((button, i) => button.setAttribute("aria-pressed", i + 1 === state.speed));
-  play.querySelector("span").textContent = direction ? "一時停止" : "再生";
+  const labels = movie.hidden ? ["再生", "一時停止"] : ["自動伸縮", "伸縮停止"];
+  play.querySelector("span").textContent = labels[direction ? 1 : 0];
   byId("symbol").setAttribute("d", direction ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3L21 12L6 21Z");
 }
 
@@ -142,11 +149,45 @@ function recordBound(key) {
   adjust(range.width, key);
 }
 
-function selectPhoto(i) {
+function updateMovieControls() {
+  dance.textContent = movie.paused ? "ダンス再生" : "ダンス停止";
+  sound.textContent = movie.muted ? "BGM オフ" : "BGM オン";
+  sound.setAttribute("aria-pressed", String(!movie.muted));
+}
+
+movie.onplay = movie.onpause = movie.onvolumechange = updateMovieControls;
+movie.onerror = () => { movieError.hidden = movie.hidden; };
+dance.onclick = async () => {
+  if (!movie.paused) return movie.pause();
+  movieError.hidden = true;
+  try {
+    await movie.play();
+  } catch (error) {
+    if (error.name !== "AbortError" && !movie.hidden) movieError.hidden = false;
+  }
+};
+sound.onclick = () => { movie.muted = !movie.muted; };
+
+function selectMedia(i) {
   stop();
+  movie.pause();
+  movie.muted = true;
+  movieError.hidden = true;
   state.index = i;
-  photo.src = photos[i].querySelector("img").src;
-  photo.alt = photos[i].textContent;
+  const button = photos[i];
+  const image = button.querySelector("img").src;
+  const video = button.dataset.video;
+  photo.hidden = Boolean(video);
+  movie.hidden = byId("movieControls").hidden = !video;
+  if (video) {
+    movie.poster = image;
+    movie.src = video;
+    movie.setAttribute("aria-label", button.textContent);
+    updateMovieControls();
+  } else {
+    photo.src = image;
+    photo.alt = button.textContent;
+  }
   fit();
 }
 
@@ -157,7 +198,7 @@ function selectSpeed(speed) {
 }
 
 photos.forEach((button, i) => button.onclick = () => {
-  selectPhoto(i);
+  selectMedia(i);
   save();
 });
 speeds.forEach((button, i) => button.onclick = () => selectSpeed(i + 1));
@@ -179,8 +220,10 @@ document.addEventListener("keydown", event => {
     adjust(range[field] + (key === "arrowright" ? 5 : -5), field);
   } else if (key === "[" || key === "]") {
     recordBound(key === "[" ? "min" : "max");
-  } else if (key === "a" || key === "b") {
-    photos[key === "a" ? 1 : 0].click();
+  } else if (["a", "b", "c"].includes(key)) {
+    if (!event.repeat) photos[{ a: 1, b: 0, c: 2 }[key]].click();
+  } else if (!movie.hidden && (key === "v" || key === "m")) {
+    if (!event.repeat) (key === "v" ? dance : sound).click();
   } else if (["1", "2", "3"].includes(key)) {
     selectSpeed(Number(key));
   }
@@ -232,11 +275,14 @@ drag(bar, start => {
   return move;
 });
 
-selectPhoto(state.index);
+selectMedia(state.index);
 new ResizeObserver(() => {
   stop();
   fit();
 }).observe(viewer);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stop();
+  if (document.hidden) {
+    stop();
+    movie.pause();
+  }
 });

@@ -13,15 +13,22 @@
       <svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="13" cy="12" r="10"/><circle cx="27" cy="12" r="10"/></svg>
       EyeMuscle
     </h1>
-    <div id="photos" role="group" aria-label="画像">
+    <div id="photos" role="group" aria-label="写真と動画">
       <button><img src="images/image1.jpg" alt=""><span>トンネル</span></button>
       <button><img src="images/image2.jpg" alt=""><span>木製テーブル</span></button>
+      <button data-video="videos/night.mp4" title="星のオルゴール（動画）"><img src="images/night.jpg" alt=""><span>星のオルゴール</span></button>
     </div>
   </header>
   <main id="viewer">
     <img id="photo" draggable="false" alt="">
+    <video id="movie" muted playsinline loop preload="none" hidden></video>
   </main>
   <section aria-label="拡大・縮小">
+    <div id="movieControls" hidden>
+      <button id="dance" title="V">ダンス再生</button>
+      <button id="sound" title="M" aria-pressed="false">BGM オフ</button>
+    </div>
+    <div id="movieError" role="alert" hidden>動画を再生できません。ページを再読み込みしてください。</div>
     <div class="values">
       <button id="lower" title="現在の幅を下限に設定 [">下限に設定</button>
       <div>画像幅 <strong id="width"></strong> px</div>
