@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EyeMuscle</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="13" cy="12" r="10"/><circle cx="27" cy="12" r="10"/></svg>
+      EyeMuscle
+    </h1>
+    <div id="photos" role="group" aria-label="画像">
+      <button><img src="images/image1.jpg" alt=""><span>トンネル</span></button>
+      <button><img src="images/image2.jpg" alt=""><span>木製テーブル</span></button>
+    </div>
+  </header>
+  <main id="viewer">
+    <img id="photo" draggable="false" alt="">
+  </main>
+  <section aria-label="拡大・縮小">
+    <div class="values">
+      <button id="lower" title="現在の幅を下限に設定 [">下限に設定</button>
+      <div>画像幅 <strong id="width"></strong> px</div>
+      <button id="upper" title="現在の幅を上限に設定 ]">上限に設定</button>
+    </div>
+    <div id="bar">
+      <div class="rail">
+        <div class="interval"></div>
+        <div id="min" class="handle" role="slider" aria-label="下限" tabindex="0"></div>
+        <div id="max" class="handle" role="slider" aria-label="上限" tabindex="0"></div>
+        <div class="marker"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="transport">
+        <button id="minus" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="play" title="Space">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="symbol" d="M6 3L21 12L6 21Z"/>
+          </svg>
+          <span>再生</span>
+        </button>
+        <button id="plus" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <div id="speeds" role="group" aria-label="速度">
+        <button>ゆっくり</button>
+        <button>標準</button>
+        <button>速い</button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
