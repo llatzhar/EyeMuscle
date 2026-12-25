@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EyeMuscle | ダンスの立体視テスト</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101515;color:#e3efed;font:15px system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:16px;gap:12px}
+header,footer{width:min(100%,680px);margin:auto}
+header,label,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;color:#adbdba;font-size:13px}
+b{color:#81e3c6;font-size:18px}
+a{color:#adbdba}
+main{flex:1;min-height:0;display:grid;place-items:center}
+figure{margin:0;position:relative;cursor:pointer}
+figure:before,figure:after{content:"";position:absolute;top:-18px;left:25%;width:6px;height:6px;transform:translateX(-50%);background:white;border-radius:50%}
+figure:after{left:75%}
+video{width:100%;display:block}
+footer{padding:16px;background:#1a2121;border-radius:16px}
+input{flex:1;min-width:72px;height:36px;accent-color:#81e3c6}
+output{min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+nav{margin-top:10px}
+button{border:0;background:#32413e;color:white;font:inherit;border-radius:10px;min-height:44px;flex:1;cursor:pointer}
+button:first-child,button[aria-pressed=true]{background:#81e3c6;color:#10251f}
+</style>
+<header><b>EyeMuscle</b><span id="title">星のオルゴール ／ 平行法・8秒</span><a href="?studio">前回の動画</a></header>
+<main><figure><video muted playsinline loop preload="auto"></video></figure></main>
+<footer>
+<label>画像幅<input type="range" min="100" max="960" value="400"><output></output></label>
+<nav><button id="dance">ダンス再生</button><button id="zoom" aria-pressed="false">自動伸縮</button><button id="sound" aria-pressed="false">BGM オフ</button></nav>
+</footer>
+<script>
+const video = document.querySelector('video');
+const figure = document.querySelector('figure');
+const stage = document.querySelector('main');
+const width = document.querySelector('input');
+const output = document.querySelector('output');
+const zoom = document.querySelector('#zoom');
+const dance = document.querySelector('#dance');
+const sound = document.querySelector('#sound');
+const studio = new URLSearchParams(location.search).has('studio');
+video.src = studio ? 'dance.mp4' : 'night.mp4';
+if (studio) {
+  document.querySelector('#title').textContent = 'スタジオ ／ 平行法・4秒';
+  const link = document.querySelector('a');
+  link.href = 'index.html';
+  link.textContent = '星のオルゴール';
+  sound.hidden = true;
+}
+sound.onclick = () => {
+  video.muted = !video.muted;
+  sound.setAttribute('aria-pressed', String(!video.muted));
+  sound.textContent = video.muted ? 'BGM オフ' : 'BGM オン';
+};
+function toggle() {
+  if (video.paused) video.play();
+  else video.pause();
+}
+video.onplay = () => dance.textContent = 'ダンス停止';
+video.onpause = () => dance.textContent = 'ダンス再生';
+dance.onclick = figure.onclick = toggle;
+document.onkeydown = e => {
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+    e.preventDefault();
+    if (!e.repeat) toggle();
+  }
+};
+function display(n) {
+  figure.style.width = Math.round(n) + 'px';
+  output.value = Math.round(n) + ' px';
+}
+let frame, start;
+function stopZoom() {
+  cancelAnimationFrame(frame);
+  frame = null;
+  zoom.setAttribute('aria-pressed','false');
+  zoom.textContent = '自動伸縮';
+  display(width.valueAsNumber);
+}
+function tick(now) {
+  const base = width.valueAsNumber;
+  const amplitude = Math.min(base * .1, width.max - base, base - width.min);
+  display(base + amplitude * Math.sin((now - start) * Math.PI / 4000));
+  frame = requestAnimationFrame(tick);
+}
+zoom.onclick = () => {
+  if (frame != null) return stopZoom();
+  start = performance.now();
+  zoom.setAttribute('aria-pressed','true');
+  zoom.textContent = '伸縮停止';
+  tick(start);
+};
+width.oninput = () => {
+  stopZoom();
+  zoom.disabled = width.value === width.min || width.value === width.max;
+};
+stage.onwheel = e => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  width.valueAsNumber -= Math.sign(e.deltaY)*5;
+  width.oninput();
+};
+new ResizeObserver(() => {
+  width.max = Math.max(101, Math.min(960,stage.clientWidth,Math.floor((stage.clientHeight-30)*16/9)));
+  width.oninput();
+}).observe(stage);
+</script>
+</html>

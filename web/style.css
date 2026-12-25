@@ -130,3 +130,45 @@ strong { font-size: 24px; color: white; margin: 0 4px; }
   #bar { padding-block: 14px; }
   .values button { min-height: 32px; }
 }
+
+@media (orientation: landscape) and (min-width: 768px) and (min-height: 560px) {
+  body.ipad {
+    grid-template-columns: 84px minmax(0, 1fr) 84px;
+    grid-template-rows: minmax(0, 1fr) 62px;
+    padding: 8px;
+    gap: 8px;
+  }
+  .ipad :is(header, section, .controls, .values) { display: contents; }
+  .ipad h1 { display: none; }
+  .ipad #viewer { grid-area: 1 / 2; min-height: 0; }
+  .ipad #photos, .ipad #movieControls:not([hidden]), .ipad #speeds, .ipad .transport {
+    flex-direction: column;
+    margin-block: 14px;
+  }
+  .ipad #photos { grid-area: 1 / 1; align-self: start; }
+  .ipad #photos span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%); }
+  .ipad #photos button { padding: 5px; }
+  .ipad #photos img { width: 52px; height: 52px; object-position: 20%; }
+  .ipad #photos [data-video]::after { left: 43px; }
+  .ipad #movieControls { grid-area: 1 / 1; align-self: end; align-items: center; }
+  .ipad #movieError { grid-area: 1 / 2; align-self: start; background: #101515; }
+  .ipad #speeds { grid-area: 1 / 3; align-self: start; background: #1a2121; }
+  .ipad .transport { grid-area: 1 / 3; align-self: end; }
+  .ipad :is(#movieControls, #speeds, .transport) button {
+    min-width: 0;
+    width: 80px;
+    padding: 0;
+    font-size: 13px;
+    min-height: 49px;
+  }
+  .ipad #plus { order: -1; }
+  .ipad #minus { order: 1; }
+  .ipad #play { flex-direction: column; height: 74px; gap: 3px; }
+  .ipad .values div { grid-area: 1 / 3; align-self: center; text-align: center; font-size: 12px; }
+  .ipad strong { display: block; }
+  .ipad .values button, .ipad #bar { grid-area: 2 / 1 / 3 / 4; align-self: center; }
+  .ipad .values button { background: #1a2121; width: 148px; font-size: 14px; height: 54px; }
+  .ipad #lower { justify-self: start; }
+  .ipad #upper { justify-self: end; }
+  .ipad #bar { margin-inline: 160px; padding-block: 20px; }
+}

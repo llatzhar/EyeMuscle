@@ -1,5 +1,11 @@
 "use strict";
 
+// iPadOS can report a desktop Mac even when the screen supports touch.
+if (/iPad/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+  document.body.classList.add("ipad");
+}
+
 const byId = id => document.getElementById(id);
 const viewer = byId("viewer");
 const photo = byId("photo");
